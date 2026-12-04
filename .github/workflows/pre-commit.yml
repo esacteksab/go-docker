@@ -17,4 +17,4 @@ permissions:
 
 jobs:
   precommit-reusable:
-    uses: esacteksab/.github/.github/workflows/pre-commit.yml@d51d14d0cdc905da854cfdc070a2773c283d7d10  # v0.88.15
+    uses: esacteksab/.github/.github/workflows/pre-commit.yml@00540eca76db3d4f5de9084345d8afaf426025c0  # v0.89.2
