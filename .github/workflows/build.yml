@@ -43,9 +43,11 @@ jobs:
       - name: Get latest version
         id: latest
         run: |
-          matrix='${{ steps.versions.outputs.matrix }}'
+          matrix='${STEPS_VERSIONS_OUTPUTS_MATRIX}'
           latest=$(echo "$matrix" | jq -r '.["go-version"][-1]')
           echo "version=$latest" >> $GITHUB_OUTPUT
+        env:
+          STEPS_VERSIONS_OUTPUTS_MATRIX: ${{ steps.versions.outputs.matrix }}
 
   build-and-push:
     needs: get-versions
@@ -64,12 +66,14 @@ jobs:
       - name: Resolve Go image digest
         id: go-image
         run: |
-          digest=$(docker buildx imagetools inspect "golang:${{ matrix.go-version }}-bookworm" | awk '/^Digest:[[:space:]]/ {print $2; exit}')
+          digest=$(docker buildx imagetools inspect "golang:${MATRIX_GO_VERSION}-bookworm" | awk '/^Digest:[[:space:]]/ {print $2; exit}')
           if [ -z "$digest" ]; then
-            echo "Failed to resolve digest for golang:${{ matrix.go-version }}-bookworm" >&2
+            echo "Failed to resolve digest for golang:${MATRIX_GO_VERSION}-bookworm" >&2
             exit 1
           fi
           echo "digest=$digest" >> $GITHUB_OUTPUT
+        env:
+          MATRIX_GO_VERSION: ${{ matrix.go-version }}
 
       - name: Log in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 #v4.8.0
@@ -85,14 +89,18 @@ jobs:
       - name: Set tags
         id: tags
         run: |
-          stable_line=$(echo "${{ matrix.go-version }}" | cut -d. -f1,2)
-          tags="esacteksab/go:${{ matrix.go-version }}\nesacteksab/go:${stable_line}\nesacteksab/go:${{ matrix.go-version }}-${{ steps.date.outputs.date }}"
-          if [ "${{ matrix.go-version }}" = "${{ needs.get-versions.outputs.latest }}" ]; then
+          stable_line=$(echo "${MATRIX_GO_VERSION}" | cut -d. -f1,2)
+          tags="esacteksab/go:${MATRIX_GO_VERSION}\nesacteksab/go:${stable_line}\nesacteksab/go:${MATRIX_GO_VERSION}-${STEPS_DATE_OUTPUTS_DATE}"
+          if [ "${MATRIX_GO_VERSION}" = "${NEEDS_GET_VERSIONS_OUTPUTS_LATEST}" ]; then
             tags="${tags}\nesacteksab/go:latest"
           fi
           echo "tags<<EOF" >> $GITHUB_OUTPUT
           echo -e "$tags" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
+        env:
+          MATRIX_GO_VERSION: ${{ matrix.go-version }}
+          STEPS_DATE_OUTPUTS_DATE: ${{ steps.date.outputs.date }}
+          NEEDS_GET_VERSIONS_OUTPUTS_LATEST: ${{ needs.get-versions.outputs.latest }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc #v7.4.0
