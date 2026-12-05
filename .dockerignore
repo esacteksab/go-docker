@@ -24,3 +24,6 @@ gh-install
 .github
 node_modules
 .prettier*
+trivy.txt
+foo.sh
+container-structure-test.yaml
