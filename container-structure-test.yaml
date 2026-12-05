@@ -9,7 +9,7 @@ metadataTest:
     - key: CGO_ENABLED
       value: "0"
     - key: GO_VERSION
-      value: "1.25.8"
+      value: "1.27.4"
   workdir: /go
 
 commandTests:
@@ -23,7 +23,7 @@ commandTests:
     command: dpkg
     args: ["-s", "ca-certificates"]
     expectedOutput:
-      - "Version: 20240203"
+      - "Version: 2026113"
 
 fileExistenceTests:
   - name: Go toolchain directory exists
