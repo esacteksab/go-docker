@@ -5,7 +5,7 @@ on:
 
 jobs:
   trivy-test-and-comment:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     permissions:
       # Required to post comments on the pull request
       contents: read
