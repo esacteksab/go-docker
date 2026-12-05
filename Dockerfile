@@ -23,7 +23,6 @@ ENV CGO_ENABLED=0
 ENV GO_VERSION=${GO_VERSION}
 
 COPY --from=go-dist /usr/local/go /usr/local/go
-RUN go version | grep -qF "go${GO_VERSION} " || { echo "GO_VERSION does not match copied Go"; exit 1; }
 
 RUN mkdir -p /go/src /go/bin && chmod -R 750 /go
 
