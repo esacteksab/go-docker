@@ -1,0 +1,69 @@
+name: Trivy PR Scan
+
+on:
+  pull_request:
+
+jobs:
+  trivy-test-and-comment:
+    runs-on: ubuntu-latest
+    permissions:
+      # Required to post comments on the pull request
+      pull-requests: write
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Trivy
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: "v0.75.0"
+          cache: true
+
+      - name: Run tests and capture output
+        run: |
+          make test
+
+      - name: Publish Trivy Output to Summary
+        if: always()
+        run: |
+          if [[ -s trivy.txt ]]; then
+            {
+              echo "<details><summary>Click to see details</summary>"
+              echo ""
+              echo '```terraform'
+              cat trivy.txt
+              echo '```'
+              echo "</details>"
+            } >> SUMMARY
+
+            if [[ "$SCAN_RESULT" == "failure" ]]; then
+              {
+                echo "### Trivy found issues"
+                echo ""
+                cat SUMMARY
+              } >> FULL_SUMMARY
+
+              cat FULL_SUMMARY >> $GITHUB_STEP_SUMMARY
+              gh pr comment $GH_PR_NUMBER --body-file FULL_SUMMARY
+            else
+              {
+                echo "### All clear"
+                echo ""
+                cat SUMMARY
+              } >> FULL_SUMMARY
+
+              cat FULL_SUMMARY >> $GITHUB_STEP_SUMMARY
+              gh pr comment $GH_PR_NUMBER --body-file FULL_SUMMARY
+            fi
+          else
+            echo "No trivy output found." >> $GITHUB_STEP_SUMMARY
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          GH_PR_NUMBER: ${{ github.event.pull_request.number }}
+          SCAN_RESULT: ${{ steps.trivy.conclusion }}
