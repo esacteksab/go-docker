@@ -1,8 +1,7 @@
-ARG GO_VERSION=1.25.8
-ARG GO_IMAGE_DIGEST=sha256:7af46e70d2017aef0b4ce2422afbcf39af0511a61993103e948b61011233ec42
-FROM golang:${GO_VERSION}-bookworm@${GO_IMAGE_DIGEST} AS go-dist
+ARG GO_VERSION=1.27.4
+FROM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS go-dist
 
-FROM ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
 
 ARG GO_VERSION
 LABEL org.opencontainers.image.version="${GO_VERSION}"
@@ -10,7 +9,8 @@ LABEL org.opencontainers.image.version="${GO_VERSION}"
 RUN set -eux && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
-        ca-certificates=20240203 && \
+        ca-certificates && \
+    apt-get upgrade -y && \
     apt-get clean && apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/* && \
     rm -rf /var/log/apt/* && \
@@ -23,6 +23,7 @@ ENV CGO_ENABLED=0
 ENV GO_VERSION=${GO_VERSION}
 
 COPY --from=go-dist /usr/local/go /usr/local/go
+RUN go version | grep -qF "go${GO_VERSION} " || { echo "GO_VERSION does not match copied Go"; exit 1; }
 
 RUN mkdir -p /go/src /go/bin && chmod -R 750 /go
 

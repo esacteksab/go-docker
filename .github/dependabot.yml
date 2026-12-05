@@ -33,3 +33,17 @@ updates:
       timezone: "America/Chicago"
     cooldown:
       default-days: 7
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    labels:
+      - "pre-commit"
+      - "dependencies"
+    commit-message:
+      prefix: "chore(dev-deps)"
+    schedule:
+      interval: "weekly"
+      time: "14:00"
+      timezone: "America/Chicago"
+    cooldown:
+      default-days: 7
