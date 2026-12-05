@@ -1,4 +1,4 @@
-ARG GO_VERSION=1.25.8
+ARG GO_VERSION=1.27.4
 ARG GO_IMAGE_DIGEST=sha256:7af46e70d2017aef0b4ce2422afbcf39af0511a61993103e948b61011233ec42
 FROM golang:${GO_VERSION}-bookworm@${GO_IMAGE_DIGEST} AS go-dist
 
@@ -10,7 +10,7 @@ LABEL org.opencontainers.image.version="${GO_VERSION}"
 RUN set -eux && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
-        ca-certificates=20240203 && \
+        ca-certificates && \
     apt-get clean && apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/* && \
     rm -rf /var/log/apt/* && \
