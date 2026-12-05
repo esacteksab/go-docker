@@ -229,3 +229,4 @@ terraform.rc
 .vscode-test
 
 foo.sh
+trivy.txt # This is created with `make trivy` but we don't want to check it in

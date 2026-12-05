@@ -1,0 +1,21 @@
+name: Container Structure Test
+
+on:
+  pull_request:
+
+jobs:
+  trivy-test-and-comment:
+    runs-on: ubuntu-slim
+    permissions:
+      # Required to post comments on the pull request
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Trivy and capture output
+        run: |
+          make test
