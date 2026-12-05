@@ -43,9 +43,8 @@ jobs:
       - name: Get latest version
         id: latest
         run: |
-          matrix='${STEPS_VERSIONS_OUTPUTS_MATRIX}'
-          latest=$(echo "$matrix" | jq -r '.["go-version"][-1]')
-          echo "version=$latest" >> $GITHUB_OUTPUT
+          latest=$(echo "${STEPS_VERSIONS_OUTPUTS_MATRIX}" | jq -r '.["go-version"][-1]')
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
         env:
           STEPS_VERSIONS_OUTPUTS_MATRIX: ${{ steps.versions.outputs.matrix }}
 
